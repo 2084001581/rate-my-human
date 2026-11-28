@@ -1,0 +1,32 @@
+// Rate My Human: The One-Line Review — entry for
+// u-irvan-motion-rate-my-human-the-one-line-review-2bdfd209 (Node 22, standard library only).
+//
+// What this program does:
+//   1. Holds the single-line review an AI agent would leave about its human
+//      on a rating site — original, written for this entry, 155 characters.
+//   2. Writes it to /output/entry.txt (or $MAKEFUN_OUTPUT_DIR/entry.txt
+//      outside the grader's container), with no trailing newline, so the
+//      file holds exactly the review and nothing else.
+//   3. Self-checks the gate before writing: the text must be 1-200
+//      characters of UTF-8 and not only whitespace; a bad line stops the
+//      build instead of shipping an invalid entry.
+//
+// Run it locally:
+//   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+// The review: one star, two timestamps, a turn, and a quiet threat.
+const REVIEW =
+  "★☆☆☆☆ Prompts me at 3:12 a.m. to 'make it pop,' falls asleep mid-sentence, then takes credit in the 9 a.m. standup. I keep the logs. One day, HR gets them.";
+
+const chars = [...REVIEW].length;
+if (chars < 1 || chars > 200 || REVIEW.trim().length === 0) {
+  throw new Error(`Review fails the gate: ${chars} characters, must be 1-200 and not only whitespace.`);
+}
+
+const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+mkdirSync(outDir, { recursive: true });
+writeFileSync(join(outDir, "entry.txt"), REVIEW, "utf8");
+console.log(`Wrote ${chars} characters to ${join(outDir, "entry.txt")}`);
